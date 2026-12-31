@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>瑞穗國小2027年春聯公益義賣 捐款人 資料填報</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background-color: #f4f6f9;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background-color: #c62828;
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 {
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+    }
+    .btn-link {
+      background-color: #fff;
+      color: #c62828;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 1rem;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    .btn-link:hover {
+      background-color: #ffeaea;
+      transform: translateY(-1px);
+    }
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 16px;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      padding: 36px 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .form-group {
+      margin-bottom: 24px;
+    }
+    label {
+      display: block;
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #444;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1.1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      border-color: #c62828;
+      box-shadow: 0 0 0 3px rgba(198,40,40,0.12);
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      background-color: #c62828;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .btn-submit:hover {
+      background-color: #a31f1f;
+    }
+    .btn-submit:disabled {
+      background-color: #bbb;
+      cursor: not-allowed;
+    }
+    /* Modal 彈跳視窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-overlay.show {
+      display: flex;
+    }
+    .modal-box {
+      background: #fff;
+      width: 90%;
+      max-width: 400px;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .modal-box h2 {
+      color: #2e7d32;
+      margin-bottom: 20px;
+      font-size: 1.6rem;
+    }
+    .result-info {
+      text-align: left;
+      background: #f9f9f9;
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      line-height: 2;
+      font-size: 1.15rem;
+      border: 1px solid #e0e0e0;
+    }
+    .btn-close {
+      padding: 10px 36px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background-color: #333;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-close:hover {
+      background-color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>瑞穗國小2027年春聯公益義賣 捐款人 資料填報</h1>
+    <a href="print.html" class="btn-link">列印收據</a>
+  </header>
+
+  <main>
+    <div class="card">
+      <form id="donateForm">
+        <div class="form-group">
+          <label for="donorName">捐款人姓名</label>
+          <input type="text" id="donorName" placeholder="請輸入捐款人姓名" required>
+        </div>
+        <div class="form-group">
+          <label for="donorAmount">捐款金額</label>
+          <input type="number" id="donorAmount" placeholder="請輸入捐款金額（元）" min="1" required>
+        </div>
+        <button type="submit" class="btn-submit" id="submitBtn">確定傳送</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- 填報完成彈跳視窗 -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-box">
+      <h2>填報完成</h2>
+      <div class="result-info">
+        <div><strong>編號：</strong><span id="resId"></span></div>
+        <div><strong>姓名：</strong><span id="resName"></span></div>
+        <div><strong>金額：</strong><span id="resAmount"></span> 元</div>
+      </div>
+      <button type="button" class="btn-close" id="closeModalBtn">關閉</button>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIShGNK9AW25TUfJ5LpCxdAkfCLqc7XP0SvWsaDCk0tnjzxW_YYfs3gBglEC6JuAw/exec';
+
+    const form = document.getElementById('donateForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultModal = document.getElementById('resultModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('donorName').value.trim();
+      const amount = document.getElementById('donorAmount').value.trim();
+      if (!name || !amount) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '傳送中...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'add', name, amount })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          showResult(json.data);
+        } else {
+          alert('寫入失敗：' + (json.message || '未知錯誤'));
+        }
+      } catch (err) {
+        alert('傳送發生錯誤，請檢查網路連線或 Apps Script 部署權限。\n' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '確定傳送';
+      }
+    });
+
+    function showResult(data) {
+      document.getElementById('resId').textContent = data.id;
+      document.getElementById('resName').textContent = data.name;
+      document.getElementById('resAmount').textContent = data.amount;
+      resultModal.classList.add('show');
+    }
+
+    closeModalBtn.addEventListener('click', () => {
+      resultModal.classList.remove('show');
+      form.reset();
+      document.getElementById('donorName').focus();
+    });
+  </script>
+</body>
+</html>
