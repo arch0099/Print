@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>列印收據 - 瑞穗國小2027年春聯公益義賣</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background-color: #e9ecef;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* 左側 1/4 點選區 */
+    .sidebar {
+      width: 25%;
+      min-width: 240px;
+      background-color: #fff;
+      border-right: 1px solid #ccc;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .sidebar-header {
+      background-color: #c62828;
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sidebar-header h2 {
+      font-size: 1.15rem;
+    }
+    .btn-back {
+      background: #fff;
+      color: #c62828;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+    .list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 1rem;
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: #333;
+    }
+    .item-btn:hover {
+      background: #ffebee;
+      border-color: #c62828;
+    }
+    .item-btn.active {
+      background: #c62828;
+      color: #fff;
+      border-color: #c62828;
+      font-weight: bold;
+    }
+    .empty-msg {
+      text-align: center;
+      color: #888;
+      margin-top: 40px;
+      font-size: 0.95rem;
+    }
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid #eee;
+    }
+    .btn-refresh {
+      width: 100%;
+      padding: 8px;
+      background: #6c757d;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    /* 右側 3/4 預覽區 */
+    .preview-area {
+      width: 75%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: auto;
+      position: relative;
+    }
+    .toolbar {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+    }
+    .btn-print {
+      padding: 12px 32px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      background-color: #2e7d32;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .btn-print:hover {
+      background-color: #1b5e20;
+    }
+    .btn-print:disabled {
+      background-color: #aaa;
+      cursor: not-allowed;
+    }
+
+    /* A5 橫式收據版面 (210mm x 148mm) */
+    .receipt-a5 {
+      width: 210mm;
+      height: 148mm;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      padding: 18mm 20mm 16mm 20mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: "DFKai-SB", "BiauKai", "標楷體", "Microsoft JhengHei", serif;
+      color: #000;
+    }
+    .receipt-title {
+      text-align: center;
+      font-size: 24pt;
+      font-weight: normal;
+      letter-spacing: 2px;
+      margin-top: 6mm;
+    }
+    .receipt-number-row {
+      text-align: right;
+      padding-right: 12mm;
+      font-size: 15pt;
+      margin-top: 4mm;
+    }
+    .receipt-number-value {
+      display: inline-block;
+      min-width: 24mm;
+      text-align: center;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .receipt-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12mm;
+      padding-left: 6mm;
+      font-size: 16pt;
+    }
+    .receipt-field {
+      display: flex;
+      align-items: baseline;
+    }
+    .receipt-label {
+      width: 34mm;
+      display: inline-block;
+    }
+    .receipt-value {
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .receipt-date {
+      text-align: center;
+      font-size: 15pt;
+      margin-bottom: 6mm;
+      letter-spacing: 2px;
+    }
+
+    /* 列印專用樣式：只輸出 A5 收據 */
+    @page {
+      size: A5 landscape;
+      margin: 0;
+    }
+    @media print {
+      body {
+        background: #fff;
+        height: auto;
+        display: block;
+      }
+      .sidebar, .toolbar {
+        display: none !important;
+      }
+      .preview-area {
+        width: 100%;
+        padding: 0;
+        display: block;
+      }
+      .receipt-a5 {
+        box-shadow: none;
+        width: 210mm;
+        height: 148mm;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 左側 1/4 點選區 -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>待列印收據清單</h2>
+      <a href="index.html" class="btn-back">返回填報</a>
+    </div>
+    <div class="list-container" id="listContainer">
+      <div class="empty-msg">載入資料中...</div>
+    </div>
+    <div class="sidebar-footer">
+      <button type="button" class="btn-refresh" id="refreshBtn">重新整理清單</button>
+    </div>
+  </aside>
+
+  <!-- 右側 3/4 A5 收據預覽區 -->
+  <main class="preview-area">
+    <div class="toolbar">
+      <button type="button" class="btn-print" id="printBtn" disabled>列印</button>
+    </div>
+
+    <div class="receipt-a5" id="receiptPreview">
+      <div>
+        <div class="receipt-title">瑞穗國小 2027 年春聯公益義賣 捐款收據</div>
+        <div class="receipt-number-row">編號：<span class="receipt-number-value" id="pId"></span></div>
+      </div>
+
+      <div class="receipt-body">
+        <div class="receipt-field">
+          <span class="receipt-label">捐款人</span>
+          <span class="receipt-value" id="pName"></span>
+        </div>
+        <div class="receipt-field">
+          <span class="receipt-label">捐款金額</span>
+          <span class="receipt-value" id="pAmount"></span>
+        </div>
+      </div>
+
+      <div class="receipt-date">中華民國 116 年 1 月 18 日</div>
+    </div>
+  </main>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIShGNK9AW25TUfJ5LpCxdAkfCLqc7XP0SvWsaDCk0tnjzxW_YYfs3gBglEC6JuAw/exec';
+
+    const listContainer = document.getElementById('listContainer');
+    const printBtn = document.getElementById('printBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    let records = [];
+    let selectedRecord = null;
+
+    async function loadList() {
+      listContainer.innerHTML = '<div class="empty-msg">載入資料中...</div>';
+      selectedRecord = null;
+      printBtn.disabled = true;
+      clearPreview();
+
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        if (json.status === 'success') {
+          records = json.data;
+        } else {
+          throw new Error(json.message || '讀取失敗');
+        }
+        renderList();
+      } catch (err) {
+        listContainer.innerHTML = `<div class="empty-msg">讀取失敗：${err.message}</div>`;
+      }
+    }
+
+    function renderList() {
+      listContainer.innerHTML = '';
+      if (records.length === 0) {
+        listContainer.innerHTML = '<div class="empty-msg">目前沒有待列印的資料</div>';
+        return;
+      }
+
+      records.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'item-btn';
+        const displayId = String(item.id ?? '').trim();
+        btn.textContent = `${displayId}-${item.name}-${item.amount}`;
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.item-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedRecord = item;
+          document.getElementById('pId').textContent = displayId;
+          document.getElementById('pName').textContent = item.name;
+          document.getElementById('pAmount').textContent = `${item.amount} 元`;
+          printBtn.disabled = false;
+        });
+        listContainer.appendChild(btn);
+      });
+    }
+
+    function clearPreview() {
+      document.getElementById('pId').textContent = '';
+      document.getElementById('pName').textContent = '';
+      document.getElementById('pAmount').textContent = '';
+    }
+
+    printBtn.addEventListener('click', async () => {
+      if (!selectedRecord) return;
+      const targetId = String(selectedRecord.id ?? '').trim();
+
+      // 實際輸出至預設印表機
+      window.print();
+
+      // 列印後標示該筆資料「列印」欄位為「已列印」，並重新更新清單
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'markPrinted', id: targetId })
+        });
+        await loadList();
+      } catch (err) {
+        alert('更新列印狀態失敗：' + err.message);
+      }
+    });
+
+    refreshBtn.addEventListener('click', loadList);
+
+    // 網頁開啟時自動載入清單
+    loadList();
+  </script>
+</body>
+</html>
